@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>诶呀！大蟑螂</title>
+<link rel="icon" href="./logo.png" />
+<style>
+:root{--cream:#fff8e8;--green:#183d32;--green2:#285b48;--yellow:#ffd65a;--pink:#ff79ad;--ink:#18231f;--panel:rgba(255,248,232,.95)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b18;font-family:ui-rounded,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+html{touch-action:manipulation}
+body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+canvas{display:block;touch-action:none}
+button,input{font:inherit}
+.hidden,[hidden]{display:none!important}
+.touch-ui{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;pointer-events:none}
+.look-zone{display:none;position:absolute;left:30%;top:18%;right:0;bottom:0;pointer-events:auto;touch-action:none}
+.joystick-base{position:absolute;width:112px;height:112px;border:2px solid rgba(255,248,232,.72);border-radius:50%;background:rgba(11,25,20,.42);pointer-events:auto;touch-action:none;box-shadow:0 0 0 7px rgba(11,25,20,.16)}
+.joystick-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,121,173,.88);border:3px solid #fff4dc;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.tap-button{position:absolute;border:2px solid #fff4dc;border-radius:50%;background:rgba(255,121,173,.9);color:#34152b;font-weight:900;pointer-events:auto;touch-action:none;box-shadow:0 6px 0 #b74778,0 8px 16px rgba(0,0,0,.3)}
+.screen{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(80,115,78,.35),transparent 48%),linear-gradient(145deg,#10251f,#1b392d 55%,#0b1714);z-index:10}
+.card{width:calc(100vw - 40px);max-width:600px;padding:38px 42px;border:3px solid #10251f;border-radius:28px;background:var(--panel);box-shadow:0 16px 0 rgba(8,20,16,.4),0 24px 60px rgba(0,0,0,.32);text-align:center;min-width:0}
+h1{margin:0 0 8px;font-size:34px;font-size:6vw;font-size:clamp(34px,6vw,64px);letter-spacing:2px;color:var(--green);text-shadow:3px 3px 0 #e9dcae}
+h2{margin:0 0 18px;font-size:32px;color:var(--green)}
+.subtitle{margin:0 auto 26px;color:#58625a;font-size:16px}
+.roach-title{font-size:76px;line-height:1;margin:4px 0 16px;filter:drop-shadow(4px 5px 0 #e8c5c2)}
+.app-icon{width:132px;height:132px;margin:2px auto 14px;display:block;border-radius:50%;border:4px solid #183d32;box-shadow:0 8px 0 #e8c5c2,0 12px 26px rgba(8,20,16,.28)}
+@media(max-width:650px){.app-icon{width:104px;height:104px}}
+.mode-row{display:flex;margin:22px 0}
+.mode-row > * + *{margin-left:12px}
+.mode{flex:1;min-width:0;padding:16px 12px;border:2px solid #9caa9b;border-radius:16px;background:#fffdf7;cursor:pointer;color:var(--green);font-weight:800}
+.mode.active{border-color:var(--green);background:#e1f0dc;box-shadow:inset 0 -4px 0 #afd0a8}
+.mode small{display:block;margin-top:5px;color:#6e776d;font-weight:500}
+.primary,.secondary{border:0;border-radius:16px;padding:15px 22px;cursor:pointer;font-weight:900;transition:.15s transform,.15s filter}
+.primary{width:100%;font-size:21px;background:var(--pink);color:#32152a;box-shadow:0 5px 0 #c34c7e}
+.secondary{background:#ecf0e4;color:var(--green);border:2px solid #9aab9b}
+@media (hover:hover){.primary:hover,.secondary:hover,.mode:hover{filter:brightness(1.04);transform:translateY(-2px)}}
+.controls{margin:22px 0 18px;padding:14px;border-radius:16px;background:#eff3e8;text-align:left;line-height:1.8;font-size:14px}
+.controls b{color:var(--green)}
+.sound-line{display:flex;justify-content:center;align-items:center}
+.sound-line > * + *{margin-left:9px}
+.sound-line{margin:14px 0;color:#59635a}
+.switch{accent-color:var(--pink);width:18px;height:18px}
+#bootStatus{margin:12px 0 0;font-size:13px;line-height:1.6;color:#6e776d}
+#bootRetry{margin-top:10px}
+#hud{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;color:#fff}
+.topbar{position:absolute;top:18px;left:18px;right:18px;display:flex;align-items:center}
+.topbar > * + *{margin-left:12px}
+.pill{padding:10px 16px;border:2px solid rgba(20,42,34,.75);border-radius:15px;background:rgba(255,248,232,.92);color:var(--green);font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.18);white-space:nowrap}
+.pill strong{color:#c27b00;font-size:21px}
+.top-spacer{flex:1;min-width:0}
+.hud-btn{pointer-events:auto;border:2px solid #173f32;border-radius:14px;padding:10px 14px;background:var(--cream);color:var(--green);font-weight:900;cursor:pointer;white-space:nowrap}
+.reticle{position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%)}
+.reticle:before,.reticle:after{content:"";position:absolute;background:#fff7cf;box-shadow:0 0 5px #15231e}
+.reticle:before{left:11px;top:0;width:2px;height:24px}
+.reticle:after{left:0;top:11px;width:24px;height:2px}
+.hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:20px;background:rgba(11,25,20,.72);font-size:13px;color:#fff8df}
+.move-guide{position:absolute;left:20px;bottom:22px;display:flex;align-items:center;padding:10px 13px;border:2px solid rgba(255,248,232,.65);border-radius:16px;background:rgba(11,25,20,.78);box-shadow:0 5px 18px rgba(0,0,0,.2);color:#fff8df}
+.move-guide > * + *{margin-left:12px}
+.keys{display:grid;grid-template-columns:repeat(3,24px);grid-template-rows:repeat(2,24px);grid-gap:3px}
+.key{display:grid;place-items:center;border:1px solid rgba(255,248,232,.65);border-radius:5px;background:rgba(255,248,232,.15);font-weight:900;font-size:12px;min-width:0}
+.key.w{grid-column:2}
+.key.active{background:var(--pink);color:#35162b;transform:translateY(1px)}
+.move-copy{font-size:12px;line-height:1.45}
+.move-copy b{color:var(--yellow)}
+.weapon{position:absolute;right:7%;bottom:0%;font-size:170px;font-size:22vw;font-size:clamp(170px,22vw,300px);line-height:.82;transform:rotate(-18deg);filter:drop-shadow(10px 14px 0 rgba(37,19,34,.3));transform-origin:bottom right;transition:transform .08s;z-index:2;pointer-events:none}
+.weapon.swing{animation:swing .24s ease-out}
+.weapon.hit{filter:drop-shadow(0 0 22px #ffed70) drop-shadow(10px 14px 0 rgba(37,19,34,.3))}
+.hit-slipper{position:fixed;z-index:10;pointer-events:none;font-size:76px;font-size:9vw;font-size:clamp(76px,9vw,130px);line-height:1;transform:translate(-50%,-50%) rotate(-48deg) scale(.45);opacity:0;filter:drop-shadow(7px 8px 0 rgba(37,19,34,.32))}
+.hit-slipper.show{animation:hitSlipper .34s cubic-bezier(.16,.9,.3,1) forwards}
+.impact{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-50%) scale(.35);opacity:0;color:#fff8b0;font-weight:900;font-size:24px;text-shadow:0 3px 0 #9d3161,0 0 10px #fff;white-space:nowrap}
+.impact.show{animation:impact .42s cubic-bezier(.2,.9,.35,1) forwards}
+.impact-ring{position:absolute;left:50%;top:50%;width:34px;height:34px;border:4px solid #ff83b8;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 5px rgba(255,239,113,.85),0 0 18px #ff83b8}
+.impact-star{position:absolute;left:50%;top:50%;width:78px;height:78px;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,transparent 42%,#fff4a0 44%,#fff4a0 56%,transparent 58%),linear-gradient(45deg,transparent 42%,#ff73ad 44%,#ff73ad 56%,transparent 58%)}
+@keyframes impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1;transform:translate(-50%,-65%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.8)}}
+@keyframes swing{0%{transform:rotate(-18deg) translate(0,0)}38%{transform:rotate(-45deg) translate(-18px,18px)}58%{transform:rotate(-78deg) translate(-105px,85px)}100%{transform:rotate(-18deg) translate(0,0)}}
+@keyframes hitSlipper{0%{opacity:0;transform:translate(-50%,-50%) rotate(-48deg) scale(.45)}35%{opacity:1;transform:translate(-50%,-50%) rotate(-48deg) scale(1.05)}55%{opacity:1;transform:translate(-50%,-50%) rotate(-15deg) scale(1.12)}100%{opacity:0;transform:translate(-50%,-50%) rotate(22deg) scale(.78)}}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:rgba(5,14,11,.56);z-index:20}
+.modal .card{width:calc(100vw - 36px);max-width:460px;padding:30px}
+.modal-actions{display:grid;grid-gap:12px;margin-top:18px}
+.range{width:100%;accent-color:var(--pink)}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:10px;margin:20px 0}
+.stat{padding:13px 8px;border-radius:14px;background:#eff3e8;min-width:0}
+.stat b{display:block;font-size:25px;color:#b87800}
+.stat span{font-size:13px;color:#657067}
+.toast{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%) scale(.8);z-index:8;color:#fff7b3;font-size:30px;font-weight:900;text-shadow:0 3px 4px #1b211b;opacity:0;pointer-events:none}
+.toast.show{animation:toast .7s ease-out}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}25%,70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.fallback{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:#10251f;color:#fff8e8;z-index:30;text-align:center;padding:24px;line-height:1.9}
+.fallback-box{max-width:420px;padding:26px;border:2px solid rgba(255,248,232,.4);border-radius:20px;background:rgba(11,25,20,.6)}
+@media(max-width:650px){.card{padding:22px 18px;max-height:94vh;overflow:auto}.card h1{font-size:34px}.topbar{top:9px;left:9px;right:9px}.topbar > * + *{margin-left:5px}.pill{padding:7px 8px;font-size:11px}.pill strong{font-size:16px}.hud-btn{padding:8px 10px;font-size:12px}.weapon{font-size:150px;right:5%;bottom:1%}.move-guide{display:none}.hint{bottom:12px;font-size:11px;max-width:46vw;text-align:center}.touch-ui{display:block}.joystick-base{width:112px;height:112px;left:24px;bottom:24px}.joystick-knob{width:48px;height:48px}.tap-button{right:24px;bottom:24px;width:88px;height:88px;font-size:16px}.look-zone{display:block}}
+@media(min-width:651px){.touch-ui{display:none}}
+@supports (top: env(safe-area-inset-top, 0px)){
+  .topbar{top:calc(18px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))}
+  .hint{bottom:calc(22px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))}
+  .move-guide{bottom:calc(22px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))}
+  .joystick-base{bottom:calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))}
+  .tap-button{bottom:calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))}
+}
+@media(max-width:650px){@supports (top: env(safe-area-inset-top, 0px)){.topbar{top:calc(9px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))}}}
+</style>
+</head>
+<body>
+<div id="start" class="screen"><div class="card"><img class="app-icon" src="./logo.png" alt="诶呀！大蟑螂 图标" /><h1>诶呀！大蟑螂</h1><p class="subtitle">午夜厨房大作战 · 90 秒拍蟑螂挑战</p><div class="mode-row"><button class="mode active" data-mode="normal" type="button">普通模式<small>速度适中，先熟悉厨房</small></button><button class="mode" data-mode="hell" type="button">地狱模式<small>数量更多，动作更疯狂</small></button></div><div class="controls"><b>操作说明</b><br>W A S D 移动　·　Shift 加速　·　移动鼠标 / 拖动右侧转向<br>左键或「拍打」按钮挥动拖鞋　·　Esc 暂停<br>手机横屏：左下摇杆移动、右侧拖动转向、右下拍打</div><label class="sound-line"><input id="startSound" class="switch" type="checkbox" checked> 开启环境音与游戏音效</label><button id="startBtn" class="primary" type="button">开始游戏</button><p id="bootStatus" role="status">正在准备厨房…若长时间未就绪，请退出后重新打开。</p><button id="bootRetry" class="secondary" type="button" hidden>重试加载</button></div></div>
+<div id="hud" class="hidden"><div class="topbar"><div class="pill">时间 <strong id="time">90</strong>s</div><div class="pill">分数 <strong id="score">0</strong></div><div class="pill">拍中 <strong id="hits">0</strong></div><div class="top-spacer"></div><button id="soundBtn" class="hud-btn" type="button">🔊 音效</button><button id="cursorBtn" class="hud-btn" type="button">🖱 进入视角</button><button id="pauseBtn" class="hud-btn" type="button">暂停</button></div><div class="reticle"></div><div id="hint" class="hint">点击画面进入游戏视角 · 鼠标移动转向</div><div class="move-guide"><div class="keys"><span class="key w" data-key="KeyW">W</span><span class="key" data-key="KeyA">A</span><span class="key" data-key="KeyS">S</span><span class="key" data-key="KeyD">D</span></div><div class="move-copy"><b>WASD</b> 移动<br><span>Shift 加速</span></div></div><div id="weapon" class="weapon">🩴</div><div id="hitSlipper" class="hit-slipper">🩴</div></div>
+<div id="pause" class="modal hidden"><div class="card"><h2>游戏暂停</h2><p class="subtitle">蟑螂也停下来喘口气了。</p><div class="modal-actions"><button id="resumeBtn" class="primary" type="button">继续游戏</button><button id="restartBtn" class="secondary" type="button">重新开始</button><button id="settingsBtn" class="secondary" type="button">设置</button><button id="menuBtn" class="secondary" type="button">返回主菜单</button></div></div></div>
+<div id="settings" class="modal hidden"><div class="card"><h2>设置</h2><label class="sound-line"><input id="settingSound" class="switch" type="checkbox" checked> 开启音效</label><label style="display:block;text-align:left;margin:20px 0 8px;font-weight:800">鼠标灵敏度 <span id="sensValue">0.9</span></label><input id="sensitivity" class="range" type="range" min="0.3" max="1.8" step="0.1" value="0.9"><label style="display:block;text-align:left;margin:20px 0 8px;font-weight:800">视角高度 <span id="heightValue">3.6</span></label><input id="cameraHeight" class="range" type="range" min="2.8" max="4.4" step="0.1" value="3.6"><div class="modal-actions"><button id="backGameBtn" class="primary" type="button">返回游戏</button></div></div></div>
+<div id="result" class="modal hidden"><div class="card"><div class="roach-title">✨🪳✨</div><h2>时间到！厨房清净了</h2><div class="result-stats"><div class="stat"><b id="finalScore">0</b><span>最终分数</span></div><div class="stat"><b id="finalHits">0</b><span>拍中数量</span></div><div class="stat"><b id="accuracy">0%</b><span>命中率</span></div></div><div class="modal-actions"><button id="againBtn" class="primary" type="button">再来一局</button><button id="resultMenuBtn" class="secondary" type="button">返回主菜单</button></div></div></div>
+<div id="toast" class="toast"></div><div id="impact" class="impact"><div class="impact-ring"></div><div class="impact-star"></div><span>啪！</span></div>
+<div class="touch-ui"><div id="lookZone" class="look-zone"></div><div id="joystick" class="joystick-base"><div id="joystickKnob" class="joystick-knob"></div></div><button id="tapButton" class="tap-button" type="button">拍打</button></div>
+<div id="fallback" class="fallback hidden"><div class="fallback-box"><h2>无法启动 3D 厨房</h2><p>当前设备不支持 WebGL 或图形上下文已丢失。请退出小工具后重新打开；若仍无法进入，请在创服平台模拟器与真机上分别验证。</p></div></div>
+<script defer src="./vendor/three.min.js"></script>
+<script defer src="./app.js"></script>
+</body></html>
